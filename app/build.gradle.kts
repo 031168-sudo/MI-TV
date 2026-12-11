@@ -6,6 +6,10 @@ android {
     namespace = "ru.home.phototv"
     compileSdk = 34
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "ru.home.phototv"
         minSdk = 24
