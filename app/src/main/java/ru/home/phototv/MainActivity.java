@@ -95,6 +95,49 @@ public class MainActivity extends Activity {
                 "text/html", "utf-8", null);
     }
 
+    private String dpadKey(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                return "ArrowLeft";
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                return "ArrowRight";
+            case KeyEvent.KEYCODE_DPAD_UP:
+                return "ArrowUp";
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                return "ArrowDown";
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+            case KeyEvent.KEYCODE_BUTTON_A:
+                return "Enter";
+            default:
+                return null;
+        }
+    }
+
+    private void sendDpad(String key) {
+        if (web != null) {
+            web.evaluateJavascript("window.tvKey && window.tvKey('" + key + "')", null);
+        }
+    }
+
+    /**
+     * WebView иначе передаёт DPAD браузерному фокусу (кнопкам шапки), а не
+     * плиткам галереи. Перехватываем пульт раньше WebView и отдаём события
+     * нашей JS-навигации.
+     */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            String key = dpadKey(event.getKeyCode());
+            if (key != null) {
+                sendDpad(key);
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
     private void handleBack() {
         if (web == null) {
             super.onBackPressed();
